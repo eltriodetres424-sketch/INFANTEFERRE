@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>INFANTEFERRE · Ferretería y herramientas en Aguascalientes</title>
+<meta name="description" content="INFANTEFERRE: calidad y buen costo que valen cien años. Ferretería, herramientas y materiales para construcción en Aguascalientes, Ags. Cotiza por WhatsApp." />
+<meta name="theme-color" content="#0b0d10" />
+
+<!-- Fuentes -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+<!-- Tailwind CSS (CDN) -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          ink: { 900:'#0b0d10', 800:'#12151a', 700:'#1b1f27', 600:'#262b35', 500:'#333a47' },
+          ind: { 400:'#ffc247', 500:'#f7a900', 600:'#d98f00', 700:'#a86f00' }
+        },
+        fontFamily: { sans: ['Inter','system-ui','-apple-system','Segoe UI','Roboto','sans-serif'] }
+      }
+    }
+  }
+</script>
+
+<!-- SheetJS (XLSX) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<!-- jsPDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  section[id] { scroll-margin-top: 86px; }
+
+  /* Botones reutilizables */
+  .btn-primary{
+    display:inline-flex; align-items:center; justify-content:center; gap:.5rem;
+    background:#f7a900; color:#0b0d10; font-weight:800; font-size:.9rem;
+    padding:.8rem 1.35rem; border-radius:.85rem; transition:all .18s ease;
+    box-shadow:0 8px 22px -10px rgba(247,169,0,.85);
+  }
+  .btn-primary:hover{ background:#ffc247; transform:translateY(-1px); }
+  .btn-ghost{
+    display:inline-flex; align-items:center; justify-content:center; gap:.5rem;
+    background:rgba(255,255,255,.05); color:#e5e7eb; font-weight:700; font-size:.9rem;
+    padding:.8rem 1.35rem; border-radius:.85rem; border:1px solid rgba(255,255,255,.12);
+    transition:all .18s ease;
+  }
+  .btn-ghost:hover{ background:rgba(255,255,255,.1); color:#fff; border-color:rgba(247,169,0,.5); }
+
+  /* Scrollbar oscuro */
+  ::-webkit-scrollbar{ width:10px; height:10px; }
+  ::-webkit-scrollbar-track{ background:#0b0d10; }
+  ::-webkit-scrollbar-thumb{ background:#2b323d; border-radius:8px; }
+  ::-webkit-scrollbar-thumb:hover{ background:#3d4654; }
+
+  /* Quitar flechas de input number */
+  input[type=number]::-webkit-outer-spin-button,
+  input[type=number]::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+  input[type=number]{ -moz-appearance:textfield; }
+
+  .fade-in{ animation:fadeIn .28s ease both; }
+  @keyframes fadeIn{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+</style>
+</head>
+
+<body class="bg-ink-900 text-gray-100 antialiased selection:bg-ind-500 selection:text-ink-900">
+
+<!-- ============================= HEADER ============================= -->
+<header class="fixed top-0 inset-x-0 z-40 bg-ink-900/92 backdrop-blur-md border-b border-white/10">
+  <div class="max-w-7xl mx-auto px-4 h-16 flex items-center justify-between gap-3">
+
+    <div class="flex flex-col justify-center shrink-0 py-0.5">
+      <a href="#inicio" class="flex items-center gap-2.5 group" title="INFANTEFERRE">
+        <div class="w-9 h-9 rounded-xl bg-ind-500 grid place-items-center text-ink-900 font-black text-base shadow-lg shadow-ind-500/25 group-hover:scale-105 transition">IF</div>
+        <div class="leading-tight">
+          <div class="font-extrabold tracking-tight text-white text-[15px] sm:text-base">INFANTEFERRE</div>
+          <div class="text-[9px] text-ind-400 font-bold tracking-[0.16em] hidden sm:block">FERRETERÍA · AGUASCALIENTES</div>
+        </div>
+      </a>
+      <button id="btnRefresh" type="button"
+        class="self-start ml-11 -mt-0.5 text-[10px] font-semibold text-gray-500 hover:text-ind-400 transition cursor-pointer">
+        Admin
+      </button>
+    </div>
+
+    <nav class="hidden md:flex items-center gap-1 text-sm font-semibold">
+      <a href="#inicio"    class="px-3 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/5 transition">Inicio</a>
+      <a href="#catalogo"  class="px-3 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/5 transition">Catálogo</a>
+      <a href="#servicios" class="px-3 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/5 transition">Servicios</a>
+      <a href="#ubicacion" class="px-3 py-2 rounded-lg text-gray-300 hover:text-white hover:bg-white/5 transition">Ubicación</a>
+    </nav>
+
+    <div class="flex items-center gap-2">
+      <button id="openQuote" class="relative inline-flex items-center gap-2 bg-ind-500 hover:bg-ind-400 text-ink-900 font-extrabold text-sm px-3.5 sm:px-4 py-2.5 rounded-xl transition shadow-lg shadow-ind-500/25">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+        <span class="hidden sm:inline">Cotización</span>
+        <span id="badge" class="min-w-[22px] h-[22px] px-1 grid place-items-center rounded-full bg-ink-900 text-ind-400 text-[11px] font-black">0</span>
+      </button>
+      <button id="menuBtn" aria-label="Menú" class="md:hidden w-10 h-10 grid place-items-center rounded-xl border border-white/10 bg-white/5 text-gray-200">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Menú móvil -->
+  <div id="mobileMenu" class="hidden md:hidden border-t border-white/10 bg-ink-900/98 backdrop-blur-md">
+    <nav class="px-4 py-3 flex flex-col gap-1 text-sm font-semibold">
+      <a href="#inicio"    class="px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-white/5">Inicio</a>
+      <a href="#catalogo"  class="px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-white/5">Catálogo</a>
+      <a href="#servicios" class="px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-white/5">Servicios</a>
+      <a href="#ubicacion" class="px-3 py-2.5 rounded-lg text-gray-300 hover:text-white hover:bg-white/5">Ubicación</a>
+      <a href="tel:4499998811" class="mt-1 px-3 py-2.5 rounded-lg bg-ind-500 text-ink-900 font-extrabold text-center">Llamar 449 999 8811</a>
+    </nav>
+  </div>
+</header>
+
+<main class="pt-16">
+
+  <!-- ============================= INICIO / HERO ============================= -->
+  <section id="inicio" class="relative overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_18%_-10%,rgba(247,169,0,0.20),transparent_58%)]"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_85%_110%,rgba(247,169,0,0.10),transparent_55%)]"></div>
+    <div class="absolute inset-0 opacity-[0.035]" style="background-image:linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px);background-size:44px 44px;"></div>
+
+    <div class="relative max-w-7xl mx-auto px-4 py-16 md:py-24">
+      <span class="inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.16em] text-ind-400 border border-ind-500/30 bg-ind-500/10 px-3 py-1.5 rounded-full">
+        <span class="w-1.5 h-1.5 rounded-full bg-ind-500 animate-pulse"></span>
+        Tienda de herramientas · Aguascalientes
+      </span>
+
+      <h1 class="mt-5 text-4xl sm:text-5xl md:text-6xl font-black leading-[1.05] tracking-tight text-white max-w-4xl">
+        Herramientas y materiales<br class="hidden sm:block">
+        <span class="text-ind-500">para cada obra y cada casa</span>
+      </h1>
+
+      <p class="mt-5 max-w-2xl text-gray-300 text-base md:text-lg leading-relaxed">
+        Amplia variedad de productos de ferretería, herramientas, materiales y artículos para construcción,
+        mantenimiento y reparación del hogar. <span class="text-white font-semibold">Atención personalizada.</span>
+      </p>
+
+      <p class="mt-4 text-ind-400 font-bold italic text-sm md:text-base">
+        “INFANTEFERRE: calidad y buen costo que valen cien años.”
+      </p>
+
+      <div class="mt-8 flex flex-wrap gap-3">
+        <a href="#catalogo" class="btn-primary">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          Ver catálogo
+        </a>
+        <button id="heroQuote" class="btn-ghost">Solicitar cotización</button>
+        <a href="https://wa.me/524499998811" target="_blank" rel="noopener" class="btn-ghost">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35zM12.05 21.79h-.01a9.79 9.79 0 0 1-4.99-1.37l-.36-.21-3.7.97.99-3.61-.23-.37a9.79 9.79 0 0 1-1.5-5.22c0-5.4 4.4-9.79 9.81-9.79a9.73 9.73 0 0 1 6.93 2.87 9.72 9.72 0 0 1 2.87 6.93c0 5.4-4.4 9.8-9.81 9.8zM20.46 3.53A11.74 11.74 0 0 0 12.05 0C5.5 0 .17 5.33.16 11.88c0 2.09.55 4.14 1.59 5.94L0 24l6.34-1.66a11.83 11.83 0 0 0 5.7 1.45h.01c6.55 0 11.88-5.33 11.89-11.88a11.8 11.8 0 0 0-3.48-8.38z"/></svg>
+          449 999 8811
+        </a>
+      </div>
+
+      <!-- Tarjetas de datos -->
+      <div class="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-3 max-w-4xl">
+        <div class="bg-ink-800/80 border border-white/10 rounded-2xl p-4">
+          <div class="text-2xl font-black text-ind-500"><span id="statTotal">0</span></div>
+          <div class="text-[11px] text-gray-400 font-bold uppercase tracking-wider mt-1">Productos en catálogo</div>
+        </div>
+        <div class="bg-ink-800/80 border border-white/10 rounded-2xl p-4">
+          <div class="text-2xl font-black text-ind-500">4</div>
+          <div class="text-[11px] text-gray-400 font-bold uppercase tracking-wider mt-1">Servicios adicionales</div>
+        </div>
+        <div class="bg-ink-800/80 border border-white/10 rounded-2xl p-4">
+          <div class="text-2xl font-black text-ind-500">L–D</div>
+          <div class="text-[11px] text-gray-400 font-bold uppercase tracking-wider mt-1">Abierto toda la semana</div>
+        </div>
+        <div class="bg-ink-800/80 border border-white/10 rounded-2xl p-4">
+          <div class="text-2xl font-black text-ind-500">100%</div>
+          <div class="text-[11px] text-gray-400 font-bold uppercase tracking-wider mt-1">Atención personalizada</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= CATÁLOGO ============================= -->
+  <section id="catalogo" class="border-t border-white/10 bg-ink-900">
+    <div class="max-w-7xl mx-auto px-4 py-14 md:py-16">
+
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <h2 class="text-3xl md:text-4xl font-black tracking-tight text-white">Catálogo</h2>
+          <p class="text-gray-400 text-sm mt-2 max-w-xl">
+            Busca por <span class="text-ind-400 font-semibold">código</span> o
+            <span class="text-ind-400 font-semibold">nombre</span>. Aquí mostramos únicamente
+            <span class="text-white font-semibold">código y nombre</span>; la cotización con precios se confirma en tienda.
+          </p>
+        </div>
+      </div>
+
+      <!-- Barra de búsqueda -->
+      <div class="sticky top-16 z-30 -mx-4 px-4 py-3 bg-ink-900/92 backdrop-blur-md border-b border-white/5">
+        <div class="relative">
+          <svg class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-gray-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="search" type="search" autocomplete="off" placeholder="Buscar por código o nombre… ej. FER-001, martillo, cemento, PVC"
+            class="w-full bg-ink-800 border border-white/10 focus:border-ind-500 focus:ring-2 focus:ring-ind-500/25 rounded-2xl pl-12 pr-4 py-3.5 text-sm text-white placeholder-gray-500 outline-none transition" />
+        </div>
+        <div class="mt-2 flex items-center justify-between text-[11.5px] text-gray-500 font-semibold">
+          <span id="catalogCount">Cargando catálogo…</span>
+          <span class="hidden sm:inline">Solo código y nombre · sin precios</span>
+        </div>
+      </div>
+
+      <!-- Grid de productos -->
+      <div id="grid" class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"></div>
+
+      <!-- Cargar más -->
+      <div id="loadMoreWrap" class="mt-8 text-center hidden">
+        <button id="loadMore" class="inline-flex items-center gap-2 bg-ink-800 hover:bg-ink-700 border border-white/10 hover:border-ind-500/50 text-white font-bold text-sm px-6 py-3 rounded-xl transition">
+          Cargar más productos
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= SERVICIOS ============================= -->
+  <section id="servicios" class="border-t border-white/10 bg-ink-800/40">
+    <div class="max-w-7xl mx-auto px-4 py-14 md:py-16">
+      <h2 class="text-3xl md:text-4xl font-black tracking-tight text-white">Servicios adicionales</h2>
+      <p class="text-gray-400 text-sm mt-2 max-w-2xl">Además de nuestra ferretería, en INFANTEFERRE resolvemos trámites y servicios del día a día.</p>
+
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="group bg-ink-900 border border-white/10 rounded-2xl p-6 hover:border-ind-500/50 transition">
+          <div class="w-12 h-12 rounded-xl bg-ind-500/15 border border-ind-500/30 grid place-items-center text-ind-400 mb-4 group-hover:bg-ind-500 group-hover:text-ink-900 transition">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="4.5"/><path d="m10.7 12.3 7.6-7.6a2 2 0 0 1 2.8 0l.2.2a2 2 0 0 1 0 2.8l-7.6 7.6"/><path d="m14 8 2 2"/></svg>
+          </div>
+          <h3 class="font-extrabold text-white text-lg">Copias de llaves</h3>
+          <p class="text-sm text-gray-400 mt-1.5 leading-relaxed">Duplicado de llaves para casa, negocio y candados, con corte de precisión.</p>
+        </div>
+
+        <div class="group bg-ink-900 border border-white/10 rounded-2xl p-6 hover:border-ind-500/50 transition">
+          <div class="w-12 h-12 rounded-xl bg-ind-500/15 border border-ind-500/30 grid place-items-center text-ind-400 mb-4 group-hover:bg-ind-500 group-hover:text-ink-900 transition">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg>
+          </div>
+          <h3 class="font-extrabold text-white text-lg">Recargas telefónicas</h3>
+          <p class="text-sm text-gray-400 mt-1.5 leading-relaxed">Recargas inmediatas para las principales compañías de telefonía móvil.</p>
+        </div>
+
+        <div class="group bg-ink-900 border border-white/10 rounded-2xl p-6 hover:border-ind-500/50 transition">
+          <div class="w-12 h-12 rounded-xl bg-ind-500/15 border border-ind-500/30 grid place-items-center text-ind-400 mb-4 group-hover:bg-ind-500 group-hover:text-ink-900 transition">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2.5"/><path d="M2 10h20"/></svg>
+          </div>
+          <h3 class="font-extrabold text-white text-lg">Pagos de servicios</h3>
+          <p class="text-sm text-gray-400 mt-1.5 leading-relaxed">Realiza el pago de tus servicios y recibe tu comprobante al momento.</p>
+        </div>
+
+        <div class="group bg-ink-900 border border-white/10 rounded-2xl p-6 hover:border-ind-500/50 transition">
+          <div class="w-12 h-12 rounded-xl bg-ind-500/15 border border-ind-500/30 grid place-items-center text-ind-400 mb-4 group-hover:bg-ind-500 group-hover:text-ink-900 transition">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V4h12v5"/><rect x="6" y="14" width="12" height="8" rx="1"/><path d="M6 18H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2"/></svg>
+          </div>
+          <h3 class="font-extrabold text-white text-lg">Impresiones</h3>
+          <p class="text-sm text-gray-400 mt-1.5 leading-relaxed">Impresión de documentos, planos sencillos y copias en blanco y negro o color.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= UBICACIÓN ============================= -->
+  <section id="ubicacion" class="border-t border-white/10">
+    <div class="max-w-7xl mx-auto px-4 py-14 md:py-16">
+      <h2 class="text-3xl md:text-4xl font-black tracking-tight text-white">Ubicación y contacto</h2>
+      <p class="text-gray-400 text-sm mt-2">Visítanos en Aguascalientes. Con gusto te atendemos.</p>
+
+      <div class="mt-8 grid gap-6 lg:grid-cols-2">
+
+        <!-- Info -->
+        <div class="space-y-4">
+          <div class="bg-ink-800 border border-white/10 rounded-2xl p-6">
+            <div class="flex items-start gap-4">
+              <div class="w-11 h-11 shrink-0 rounded-xl bg-ind-500/15 border border-ind-500/30 grid place-items-center text-ind-400">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-white">Dirección</h3>
+                <p class="text-sm text-gray-300 mt-1 leading-relaxed">Av Mahatma Gandhi 2047, Casasolida,<br>20280 Aguascalientes, Ags.</p>
+                <a href="https://www.google.com/maps/search/?api=1&query=Av%20Mahatma%20Gandhi%202047%2C%20Casasolida%2C%2020280%20Aguascalientes%2C%20Ags."
+                   target="_blank" rel="noopener"
+                   class="inline-flex items-center gap-2 mt-3 text-xs font-black uppercase tracking-wider text-ink-900 bg-ind-500 hover:bg-ind-400 px-4 py-2.5 rounded-xl transition">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l19-9-9 19-2-8-8-2Z"/></svg>
+                  Cómo llegar
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-ink-800 border border-white/10 rounded-2xl p-6">
+            <div class="flex items-start gap-4">
+              <div class="w-11 h-11 shrink-0 rounded-xl bg-ind-500/15 border border-ind-500/30 grid place-items-center text-ind-400">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2Z"/></svg>
+              </div>
+              <div>
+                <h3 class="font-extrabold text-white">Teléfono / WhatsApp</h3>
+                <p class="text-sm text-gray-300 mt-1">449 999 8811</p>
+                <p class="text-xs text-gray-500 mt-0.5">Código de país México: +52</p>
+                <div class="flex flex-wrap gap-2 mt-3">
+                  <a href="tel:4499998811" class="inline-flex items-center gap-2 text-xs font-bold text-white border border-white/15 hover:border-ind-500/60 bg-white/5 hover:bg-white/10 px-4 py-2.5 rounded-xl transition">Llamar ahora</a>
+                  <a href="https://wa.me/524499998811" target="_blank" rel="noopener" class="inline-flex items-center gap-2 text-xs font-bold text-white border border-white/15 hover:border-ind-500/60 bg-white/5 hover:bg-white/10 px-4 py-2.5 rounded-xl transition">Escribir por WhatsApp</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-ink-800 border border-white/10 rounded-2xl p-6">
+            <div class="flex items-start gap-4">
+              <div class="w-11 h-11 shrink-0 rounded-xl bg-ind-500/15 border border-ind-500/30 grid place-items-center text-ind-400">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              </div>
+              <div class="w-full">
+                <h3 class="font-extrabold text-white">Horarios</h3>
+                <div class="mt-2 space-y-1.5 text-sm">
+                  <div class="flex items-center justify-between gap-4 text-gray-300">
+                    <span>Lunes a Viernes</span>
+                    <span class="font-bold text-ind-400">9:00 a.m. – 5:00 p.m.</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-4 text-gray-300">
+                    <span>Sábado y Domingo</span>
+                    <span class="font-bold text-ind-400">9:00 a.m. – 4:00 p.m.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mapa -->
+        <div class="rounded-2xl overflow-hidden border border-white/10 bg-ink-800 min-h-[380px]">
+          <iframe
+            title="Mapa INFANTEFERRE"
+            src="https://www.google.com/maps?q=Av%20Mahatma%20Gandhi%202047%2C%20Casasolida%2C%2020280%20Aguascalientes%2C%20Ags.&output=embed"
+            width="100%" height="100%" style="min-height:380px;border:0;filter:grayscale(.15) contrast(1.05);"
+            loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================= FOOTER ============================= -->
+  <footer class="border-t border-white/10 bg-ink-800/50">
+    <div class="max-w-7xl mx-auto px-4 py-10 grid gap-8 md:grid-cols-3">
+      <div>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-ind-500 grid place-items-center text-ink-900 font-black text-lg">IF</div>
+          <div>
+            <div class="font-extrabold text-white">INFANTEFERRE</div>
+            <div class="text-[10px] text-ind-400 font-bold tracking-[0.18em]">TIENDA DE HERRAMIENTAS</div>
+          </div>
+        </div>
+        <p class="mt-4 text-sm text-gray-400 leading-relaxed italic">“INFANTEFERRE: calidad y buen costo que valen cien años.”</p>
+      </div>
+
+      <div>
+        <h4 class="font-extrabold text-white text-sm uppercase tracking-wider">Contacto</h4>
+        <ul class="mt-3 space-y-2 text-sm text-gray-400">
+          <li>Av Mahatma Gandhi 2047, Casasolida,<br>20280 Aguascalientes, Ags.</li>
+          <li><a href="tel:4499998811" class="hover:text-ind-400 transition">449 999 8811</a></li>
+          <li><a href="https://wa.me/524499998811" target="_blank" rel="noopener" class="hover:text-ind-400 transition">WhatsApp +52 449 999 8811</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="font-extrabold text-white text-sm uppercase tracking-wider">Horarios</h4>
+        <ul class="mt-3 space-y-2 text-sm text-gray-400">
+          <li>Lunes a Viernes: <span class="text-ind-400 font-semibold">9:00 a.m. – 5:00 p.m.</span></li>
+          <li>Sábado y Domingo: <span class="text-ind-400 font-semibold">9:00 a.m. – 4:00 p.m.</span></li>
+        </ul>
+        <p class="mt-4 text-xs text-gray-500">Catálogo informativo: solo se muestran código y nombre de producto. Los precios y existencias se confirman en tienda.</p>
+      </div>
+    </div>
+    <div class="border-t border-white/10 py-5 text-center text-xs text-gray-500">
+      © <span id="year"></span> INFANTEFERRE · Aguascalientes, México. Todos los derechos reservados.
+    </div>
+  </footer>
+</main>
+
+<!-- ============================= DRAWER COTIZACIÓN ============================= -->
+<div id="drawerOverlay" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 hidden"></div>
+
+<aside id="drawer" class="fixed top-0 right-0 h-full w-full sm:w-[430px] bg-ink-800 border-l border-white/10 z-[60] translate-x-full transition-transform duration-300 ease-out flex flex-col shadow-2xl">
+
+  <div class="px-5 py-4 border-b border-white/10 flex items-center justify-between shrink-0">
+    <div>
+      <h3 class="font-extrabold text-white text-lg leading-tight">Mi cotización</h3>
+      <p class="text-[11px] text-gray-500 font-semibold mt-0.5">Solo código, nombre y cantidad</p>
+    </div>
+    <button id="closeDrawer" aria-label="Cerrar" class="w-9 h-9 grid place-items-center rounded-xl border border-white/10 hover:border-red-400/50 hover:text-red-400 text-gray-400 transition">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+
+  <!-- Datos opcionales -->
+  <div class="px-5 py-4 border-b border-white/10 space-y-3 shrink-0">
+    <div>
+      <label for="cliName" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">Nombre del cliente (opcional)</label>
+      <input id="cliName" type="text" placeholder="Ej. Juan Pérez"
+        class="w-full bg-ink-900 border border-white/10 focus:border-ind-500 focus:ring-2 focus:ring-ind-500/20 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 outline-none transition" />
+    </div>
+    <div>
+      <label for="cliNotes" class="block text-[11px] font-bold uppercase tracking-wider text-gray-400 mb-1.5">Notas / Obra (opcional)</label>
+      <textarea id="cliNotes" rows="2" placeholder="Ej. Obra: casa habitación, entrega en obra…"
+        class="w-full bg-ink-900 border border-white/10 focus:border-ind-500 focus:ring-2 focus:ring-ind-500/20 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-gray-500 outline-none resize-none transition"></textarea>
+    </div>
+  </div>
+
+  <!-- Concepto manual -->
+  <div class="px-5 py-3 border-b border-white/10 bg-ink-900/40 shrink-0">
+    <p class="text-[11px] font-bold uppercase tracking-wider text-ind-400 mb-2">Agregar concepto manual</p>
+    <div class="flex gap-2">
+      <input id="manualName" type="text" placeholder="Ej. 2 bolsas de pegazulejo gris"
+        class="flex-1 min-w-0 bg-ink-900 border border-white/10 focus:border-ind-500 focus:ring-2 focus:ring-ind-500/20 rounded-xl px-3 py-2 text-xs text-white placeholder-gray-500 outline-none transition" />
+      <input id="manualQty" type="number" step="any" min="0.01" value="1" aria-label="Cantidad manual"
+        class="w-16 bg-ink-900 border border-white/10 focus:border-ind-500 focus:ring-2 focus:ring-ind-500/20 rounded-xl px-2 py-2 text-xs text-center text-white font-bold outline-none transition" />
+      <button id="addManualBtn" type="button"
+        class="px-3.5 py-2 bg-ind-500 hover:bg-ind-400 text-ink-900 font-extrabold text-xs rounded-xl transition shrink-0">
+        +
+      </button>
+    </div>
+  </div>
+
+  <!-- Lista -->
+  <div id="quoteList" class="flex-1 overflow-y-auto px-5 py-4 space-y-2.5"></div>
+
+  <!-- Acciones -->
+  <div class="px-5 py-4 border-t border-white/10 space-y-2.5 shrink-0 bg-ink-800">
+    <div class="grid grid-cols-2 gap-2.5">
+      <button id="waBtn" class="inline-flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#1ebe5a] text-ink-900 font-extrabold text-sm px-4 py-3 rounded-xl transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.38-1.47-.88-.78-1.47-1.75-1.64-2.05-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.13-.27-.2-.57-.35zM12.05 21.79h-.01a9.79 9.79 0 0 1-4.99-1.37l-.36-.21-3.7.97.99-3.61-.23-.37a9.79 9.79 0 0 1-1.5-5.22c0-5.4 4.4-9.79 9.81-9.79a9.73 9.73 0 0 1 6.93 2.87 9.72 9.72 0 0 1 2.87 6.93c0 5.4-4.4 9.8-9.81 9.8zM20.46 3.53A11.74 11.74 0 0 0 12.05 0C5.5 0 .17 5.33.16 11.88c0 2.09.55 4.14 1.59 5.94L0 24l6.34-1.66a11.83 11.83 0 0 0 5.7 1.45h.01c6.55 0 11.88-5.33 11.89-11.88a11.8 11.8 0 0 0-3.48-8.38z"/></svg>
+        WhatsApp
+      </button>
+      <button id="pdfBtn" class="inline-flex items-center justify-center gap-2 bg-ind-500 hover:bg-ind-400 text-ink-900 font-extrabold text-sm px-4 py-3 rounded-xl transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 12 5 5 5-5"/><path d="M5 21h14"/></svg>
+        PDF
+      </button>
+    </div>
+    <button id="clearBtn" class="w-full text-xs font-bold text-gray-400 hover:text-red-400 border border-white/10 hover:border-red-400/40 rounded-xl py-2.5 transition disabled:opacity-40 disabled:cursor-not-allowed">
+      Vaciar cotización
+    </button>
+  </div>
+</aside>
+
+<!-- ============================= MODAL ADMIN / EXCEL ============================= -->
+<div id="modalOverlay" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[70] hidden items-center justify-center p-4">
+  <div class="bg-ink-800 border border-white/10 rounded-2xl max-w-lg w-full p-6 shadow-2xl fade-in max-h-[92vh] overflow-y-auto">
+
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <span class="inline-block text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded bg-ind-500/20 text-ind-400 border border-ind-500/30 mb-1">Modo Administrador</span>
+        <h3 class="text-xl font-black text-white">Actualizar catálogo</h3>
+        <p class="text-sm text-gray-400 mt-1">Sube un archivo de Excel (.xlsx, .xls) o .csv, descarga el JSON o vacía el catálogo.</p>
+      </div>
+      <button id="closeModal" aria-label="Cerrar" class="w-9 h-9 grid place-items-center rounded-xl border border-white/10 hover:border-red-400/50 hover:text-red-400 text-gray-400 transition shrink-0">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="mt-5 bg-ink-900 border border-white/10 rounded-xl p-4 text-xs text-gray-400 leading-relaxed">
+      <p class="font-bold text-gray-200 mb-1.5">Columnas detectadas automáticamente:</p>
+      <p><span class="text-ind-400 font-semibold">Código:</span> codigo, código, sku, clave, id, code</p>
+      <p class="mt-1"><span class="text-ind-400 font-semibold">Nombre:</span> nombre, descripcion, descripción, producto, articulo, artículo</p>
+      <p class="mt-2 text-gray-500">Si el archivo no tiene encabezados, se usan las dos primeras columnas (código y nombre).</p>
+    </div>
+
+    <label for="fileInput" class="mt-4 block cursor-pointer">
+      <div class="border-2 border-dashed border-white/15 hover:border-ind-500/60 rounded-2xl p-7 text-center transition bg-ink-900/50">
+        <div class="w-12 h-12 mx-auto rounded-xl bg-ind-500/15 border border-ind-500/30 grid place-items-center text-ind-400">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/></svg>
+        </div>
+        <p class="mt-3 text-sm font-bold text-white">Haz clic para seleccionar tu archivo</p>
+        <p class="text-xs text-gray-500 mt-1">.xlsx · .xls · .csv</p>
+      </div>
+      <input id="fileInput" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+    </label>
+
+    <div id="modalStatus" class="mt-4 text-sm text-gray-400 min-h-[22px]"></div>
+
+    <div class="mt-5 flex flex-col sm:flex-row gap-2.5">
+      <button id="downloadJson" type="button" class="flex-1 inline-flex items-center justify-center gap-2 border border-white/15 hover:border-ind-500/60 bg-white/5 hover:bg-white/10 text-white font-bold text-sm px-4 py-3 rounded-xl transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 12 5 5 5-5"/><path d="M5 21h14"/></svg>
+        Descargar catalogo.json
+      </button>
+      <button id="wipeCatalog" type="button" class="flex-1 inline-flex items-center justify-center gap-2 border border-red-500/40 bg-red-500/10 hover:bg-red-500/20 text-red-300 font-bold text-sm px-4 py-3 rounded-xl transition">
+        Vaciar todo el catálogo
+      </button>
+    </div>
+
+    <p class="mt-4 text-[11px] text-gray-500 leading-relaxed">
+      El catálogo se guarda en tu navegador (IndexedDB) para cargar rápido. Para publicarlo en tu hosting,
+      descarga <span class="text-ind-400 font-semibold">catalogo.json</span> y súbelo junto a tu <span class="text-ind-400 font-semibold">index.html</span>.
+    </p>
+  </div>
+</div>
+
+<!-- ============================= TOAST ============================= -->
+<div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] bg-ind-500 text-ink-900 font-bold text-sm px-5 py-3 rounded-xl shadow-2xl opacity-0 pointer-events-none transition-opacity duration-300 whitespace-nowrap"></div>
+
+<script>
+/* =========================================================================
+   INFANTEFERRE · Catálogo + Cotizador
+   Regla estricta: NUNCA mostrar precios, costos, márgenes ni existencias.
+   ========================================================================= */
+(function () {
+  'use strict';
+
+  /* ------------------------- CONFIGURACIÓN ------------------------- */
+  const CONFIG = {
+    negocio:   'INFANTEFERRE',
+    lema:      'INFANTEFERRE: calidad y buen costo que valen cien años.',
+    direccion: 'Av Mahatma Gandhi 2047, Casasolida, 20280 Aguascalientes, Ags.',
+    telefono:  '449 999 8811',
+    waNumber:  '524499998811',
+    adminPass: 'HASdrda3'
+  };
+
+  const PAGE_SIZE = 50;
+  const IDB_NAME  = 'infanteferre_db';
+  const IDB_STORE = 'kv';
+  const IDB_KEY   = 'catalogo_v1';
+  const LS_QUOTE  = 'infanteferre_quote_v1';
+
+  /* ------------------------- SIN PRODUCTOS DE EJEMPLO ------------------------- */
+  const SAMPLE = [];
+
+  /* ------------------------- ESTADO ------------------------- */
+  let CATALOG  = [];   // [{codigo, nombre, _s}]
+  let FILTERED = [];   // subconjunto filtrado
+  let VISIBLE  = PAGE_SIZE;
+  let QUOTE    = [];   // [{codigo, nombre, cantidad}]
+  let IS_ADMIN = false;
+
+  /* ------------------------- UTILIDADES ------------------------- */
+  const $ = (id) => document.getElementById(id);
+
+  const norm = (s) => String(s == null ? '' : s)
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({
+    '&':'&', '<':'<', '>':'>', '"':'"', "'":'&#39;'
+  }[c]));
+
+  const fmtQty = (n) => {
+    const v = Number(n);
+    if (!Number.isFinite(v) || v <= 0) return '1';
+    return String(Math.round(v * 100) / 100);
+  };
+
+  let toastTimer = null;
+  function toast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.remove('opacity-0');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.add('opacity-0'), 2200);
+  }
+
+  /* ------------------------- INDEXEDDB ------------------------- */
+  function idbOpen() {
+    return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) { reject(new Error('IndexedDB no disponible')); return; }
+      const req = indexedDB.open(IDB_NAME, 1);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE);
+      };
+      req.onsuccess = (e) => resolve(e.target.result);
+      req.onerror   = (e) => reject(e.target.error);
+    });
+  }
+
+  async function idbSet(key, value) {
+    const db = await idbOpen();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(value, key);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror    = () => { db.close(); reject(tx.error); };
+    });
+  }
+
+  async function idbGet(key) {
+    const db = await idbOpen();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const r  = tx.objectStore(IDB_STORE).get(key);
+      r.onsuccess = () => { db.close(); resolve(r.result); };
+      r.onerror   = () => { db.close(); reject(r.error); };
+    });
+  }
+
+  async function idbDelete(key) {
+    const db = await idbOpen();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).delete(key);
+      tx.oncomplete = () => { db.close(); resolve(); };
+      tx.onerror    = () => { db.close(); reject(tx.error); };
+    });
+  }
+
+  /* ------------------------- CATÁLOGO ------------------------- */
+  function normalizeCatalog(raw) {
+    let arr = raw;
+    if (arr && !Array.isArray(arr)) {
+      arr = arr.productos || arr.items || arr.data || arr.catalogo || arr.products || [];
+    }
+    if (!Array.isArray(arr)) return [];
+    const out = [];
+    for (const it of arr) {
+      if (!it) continue;
+      const codigo = String(it.codigo ?? it.código ?? it.sku ?? it.clave ?? it.code ?? it.id ?? '').trim();
+      const nombre = String(it.nombre ?? it.descripcion ?? it.descripción ?? it.producto ?? it.articulo ?? it.artículo ?? it.name ?? '').trim();
+      if (!codigo && !nombre) continue;
+      out.push({ codigo, nombre });
+    }
+    return out;
+  }
+
+  function dedupe(items) {
+    const seen = new Set();
+    const out = [];
+    for (const it of items) {
+      const k = norm(it.codigo) + '|' + norm(it.nombre);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push(it);
+    }
+    return out;
+  }
+
+  function setCatalog(items, persist) {
+    CATALOG = items.map((p) => ({
+      codigo: String(p.codigo || '').trim(),
+      nombre: String(p.nombre || '').trim(),
+      _s: norm(String(p.codigo || '') + ' ' + String(p.nombre || ''))
+    }));
+
+    const statEl = $('statTotal');
+    if (statEl) statEl.textContent = CATALOG.length.toLocaleString('es-MX');
+
+    applyFilter();
+
+    if (persist) {
+      if (!CATALOG.length) {
+        idbDelete(IDB_KEY).catch(() => {});
+      } else {
+        const plain = CATALOG.map((p) => ({ codigo: p.codigo, nombre: p.nombre }));
+        idbSet(IDB_KEY, plain).catch(() => {});
+      }
+    }
+  }
+
+  async function initCatalog() {
+    let items = null;
+
+    // 1) Intentar ./catalogo.json (hosting estático) — fallo silencioso
+    try {
+      const res = await fetch('./catalogo.json', { cache: 'no-store' });
+      if (res.ok) {
+        const json = await res.json();
+        const parsed = normalizeCatalog(json);
+        if (parsed.length) items = dedupe(parsed);
+      }
+    } catch (e) { /* silencioso */ }
+
+    // 2) IndexedDB
+    if (!items || !items.length) {
+      try {
+        const saved = await idbGet(IDB_KEY);
+        const parsed = normalizeCatalog(saved);
+        if (parsed.length) items = dedupe(parsed);
+      } catch (e) { /* silencioso */ }
+    }
+
+    // 3) Vacío por defecto
+    if (!items || !items.length) items = SAMPLE.slice();
+
+    setCatalog(items, false);
+  }
+
+  /* ------------------------- FILTRO + RENDER ------------------------- */
+  function applyFilter() {
+    const q = norm($('search').value);
+    if (!q) {
+      FILTERED = CATALOG;
+    } else {
+      const terms = q.split(/\s+/).filter(Boolean);
+      FILTERED = CATALOG.filter((p) => terms.every((t) => p._s.includes(t)));
+    }
+    VISIBLE = PAGE_SIZE;
+    renderGrid();
+  }
+
+  function cardHTML(p, i) {
+    return `
+      <article class="fade-in group bg-ink-800 border border-white/10 rounded-2xl p-4 hover:border-ind-500/60 hover:bg-ink-700/60 transition flex flex-col">
+        <div class="flex items-start justify-between gap-2">
+          <span class="font-mono text-[11px] font-bold tracking-wider px-2 py-1 rounded-lg bg-ind-500/15 text-ind-400 border border-ind-500/25 break-all">${esc(p.codigo || 'S/C')}</span>
+          <span class="text-[10px] text-gray-600 font-bold shrink-0">#${i + 1}</span>
+        </div>
+        <h3 class="mt-2.5 text-sm text-gray-200 leading-snug flex-1">${esc(p.nombre || 'Sin nombre')}</h3>
+        <button data-add="${i}"
+          class="mt-3.5 w-full inline-flex items-center justify-center gap-1.5 bg-white/5 hover:bg-ind-500 text-gray-200 hover:text-ink-900 border border-white/10 hover:border-ind-500 font-bold text-xs py-2.5 rounded-xl transition">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+          Cotizar
+        </button>
+      </article>`;
+  }
+
+  function renderGrid() {
+    const grid = $('grid');
+    const slice = FILTERED.slice(0, VISIBLE);
+
+    if (!slice.length) {
+      const noCatalog = CATALOG.length === 0;
+      grid.innerHTML = `
+        <div class="col-span-full text-center py-20">
+          <div class="text-5xl mb-3">${noCatalog ? '🧰' : '🔍'}</div>
+          <p class="text-gray-300 font-bold">${noCatalog ? 'Catálogo vacío' : 'No se encontraron productos'}</p>
+          <p class="text-gray-500 text-sm mt-1">${noCatalog ? 'Puedes agregar conceptos manuales desde el botón "Cotización".' : 'Intenta con otro código o nombre.'}</p>
+        </div>`;
+    } else {
+      grid.innerHTML = slice.map(cardHTML).join('');
+    }
+
+    const shown = Math.min(VISIBLE, FILTERED.length);
+    $('catalogCount').textContent =
+      `${FILTERED.length.toLocaleString('es-MX')} producto(s) · mostrando ${shown.toLocaleString('es-MX')}`;
+
+    $('loadMoreWrap').classList.toggle('hidden', VISIBLE >= FILTERED.length);
+  }
+
+  /* ------------------------- COTIZACIÓN ------------------------- */
+  function saveQuote() {
+    try { localStorage.setItem(LS_QUOTE, JSON.stringify(QUOTE)); } catch (e) {}
+  }
+
+  function loadQuote() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(LS_QUOTE) || '[]');
+      if (Array.isArray(raw)) {
+        QUOTE = raw
+          .filter((x) => x && (x.nombre || x.codigo))
+          .map((x) => ({
+            codigo: String(x.codigo || ''),
+            nombre: String(x.nombre || ''),
+            cantidad: Number.isFinite(Number(x.cantidad)) && Number(x.cantidad) > 0 ? Number(x.cantidad) : 1
+          }));
+      }
+    } catch (e) { QUOTE = []; }
+  }
+
+  function addToQuote(idx) {
+    const p = FILTERED[idx];
+    if (!p) return;
+    const existing = QUOTE.find((q) => q.codigo === p.codigo && q.nombre === p.nombre);
+    if (existing) {
+      existing.cantidad = Number(existing.cantidad) + 1;
+    } else {
+      QUOTE.push({ codigo: p.codigo, nombre: p.nombre, cantidad: 1 });
+    }
+    saveQuote();
+    renderQuote();
+    toast('Agregado: ' + (p.codigo || p.nombre).slice(0, 34));
+  }
+
+  function addManualItem() {
+    const name = $('manualName').value.trim();
+    const qtyRaw = parseFloat($('manualQty').value);
+    const qty = Number.isFinite(qtyRaw) && qtyRaw > 0 ? qtyRaw : 1;
+    if (!name) {
+      toast('Escribe el concepto manual');
+      $('manualName').focus();
+      return;
+    }
+    QUOTE.push({ codigo: 'MANUAL', nombre: name, cantidad: qty });
+    saveQuote();
+    renderQuote();
+    $('manualName').value = '';
+    $('manualQty').value = '1';
+    toast('Concepto manual agregado');
+  }
+
+  function renderQuote() {
+    const list = $('quoteList');
+
+    if (!QUOTE.length) {
+      list.innerHTML = `
+        <div class="text-center py-12">
+          <div class="text-5xl mb-3">🧰</div>
+          <p class="text-gray-300 font-bold text-sm">Tu cotización está vacía</p>
+          <p class="text-gray-500 text-xs mt-1.5">Agrega productos del catálogo o escribe<br>un <span class="text-ind-400 font-bold">concepto manual</span> arriba.</p>
+        </div>`;
+    } else {
+      list.innerHTML = QUOTE.map((it, i) => `
+        <div class="fade-in bg-ink-900/70 border border-white/10 rounded-xl p-3 flex items-start gap-2.5">
+          <div class="flex-1 min-w-0">
+            <div class="font-mono text-[11px] font-bold text-ind-400 break-all">${esc(it.codigo || 'S/C')}</div>
+            <div class="text-[13px] text-gray-200 leading-snug mt-0.5 break-words">${esc(it.nombre)}</div>
+          </div>
+          <div class="flex flex-col items-center gap-1 shrink-0">
+            <input type="number" step="any" min="0.01" value="${esc(fmtQty(it.cantidad))}" data-qty="${i}"
+              aria-label="Cantidad"
+              class="w-[76px] bg-ink-800 border border-white/10 focus:border-ind-500 focus:ring-2 focus:ring-ind-500/20 rounded-lg px-2 py-1.5 text-sm text-center text-white font-bold outline-none transition" />
+            <span class="text-[9px] text-gray-600 font-bold uppercase tracking-wider">Cant.</span>
+          </div>
+          <button data-del="${i}" aria-label="Eliminar"
+            class="w-8 h-8 grid place-items-center rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-400/10 transition shrink-0">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/></svg>
+          </button>
+        </div>`).join('');
+    }
+
+    $('badge').textContent = QUOTE.length;
+    $('clearBtn').disabled = QUOTE.length === 0;
+  }
+
+  /* ------------------------- DRAWER ------------------------- */
+  function openDrawer() {
+    $('drawerOverlay').classList.remove('hidden');
+    $('drawer').classList.remove('translate-x-full');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeDrawer() {
+    $('drawerOverlay').classList.add('hidden');
+    $('drawer').classList.add('translate-x-full');
+    document.body.style.overflow = '';
+  }
+
+  /* ------------------------- WHATSAPP ------------------------- */
+  function buildWhatsAppText() {
+    const cliente = $('cliName').value.trim();
+    const notas   = $('cliNotes').value.trim();
+    const fecha   = new Date().toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' });
+
+    const L = [];
+    L.push('*' + CONFIG.negocio + '* — Solicitud de cotización');
+    L.push('_' + CONFIG.lema + '_');
+    L.push('');
+    if (cliente) L.push('*Cliente:* ' + cliente);
+    if (notas)   L.push('*Notas / Obra:* ' + notas);
+    L.push('*Fecha:* ' + fecha);
+    L.push('');
+    L.push('*Productos solicitados:*');
+    QUOTE.forEach((it, i) => {
+      L.push(`${i + 1}. *${it.codigo || 'S/C'}* — ${it.nombre} — *Cantidad:* ${fmtQty(it.cantidad)}`);
+    });
+    L.push('');
+    L.push('*Total de partidas:* ' + QUOTE.length);
+    const totalUnidades = QUOTE.reduce((a, b) => a + (Number(b.cantidad) || 0), 0);
+    L.push('*Total de artículos:* ' + fmtQty(totalUnidades));
+    L.push('');
+    L.push('Quedo atento a la cotización. ¡Gracias!');
+    return L.join('\n');
+  }
+
+  function enviarWhatsApp() {
+    if (!QUOTE.length) { toast('Agrega productos o un concepto manual'); return; }
+    const text = buildWhatsAppText();
+    const url = 'https://wa.me/' + CONFIG.waNumber + '?text=' + encodeURIComponent(text);
+    window.open(url, '_blank', 'noopener');
+  }
+
+  /* ------------------------- PDF ------------------------- */
+  function descargarPDF() {
+    if (!QUOTE.length) { toast('Agrega productos o un concepto manual'); return; }
+    if (!window.jspdf || !window.jspdf.jsPDF) { toast('No se pudo cargar el generador de PDF'); return; }
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'letter' });
+
+    const PW = doc.internal.pageSize.getWidth();
+    const PH = doc.internal.pageSize.getHeight();
+    const M  = 14;
+    const RIGHT  = PW - M;
+    const USABLE = RIGHT - M;
+    const BOTTOM = PH - 20;
+
+    /* -------- Encabezado -------- */
+    doc.setFillColor(11, 13, 16);
+    doc.rect(0, 0, PW, 34, 'F');
+    doc.setFillColor(247, 169, 0);
+    doc.rect(0, 34, PW, 1.6, 'F');
+
+    doc.setTextColor(247, 169, 0);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(21);
+    doc.text(CONFIG.negocio, M, 14);
+
+    doc.setTextColor(228, 228, 228);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.text(CONFIG.lema, M, 20.5);
+    doc.text(CONFIG.direccion, M, 25.5);
+    doc.text('Tel / WhatsApp: ' + CONFIG.telefono + '   |   +52 ' + CONFIG.telefono, M, 30.5);
+
+    let y = 46;
+
+    /* -------- Título -------- */
+    doc.setTextColor(17, 17, 17);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text('SOLICITUD DE COTIZACIÓN', M, y);
+    y += 7;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.setTextColor(115, 115, 115);
+    doc.text('Documento informativo. Los precios y existencias se confirman en tienda.', M, y);
+    y += 9;
+
+    /* -------- Datos del cliente -------- */
+    const cliente = $('cliName').value.trim() || 'Público general';
+    const notas   = $('cliNotes').value.trim() || '—';
+    const fecha   = new Date().toLocaleString('es-MX', { dateStyle: 'long', timeStyle: 'short' });
+
+    doc.setDrawColor(230, 230, 230);
+    doc.setFillColor(248, 248, 248);
+    doc.roundedRect(M, y - 5, USABLE, 27, 2, 2, 'FD');
+
+    doc.setTextColor(45, 45, 45);
+    doc.setFontSize(8.5);
+    doc.setFont('helvetica', 'bold');
+    doc.text('Cliente:',       M + 4, y + 1);
+    doc.text('Fecha:',         M + 4, y + 8);
+    doc.text('Notas / Obra:',  M + 4, y + 15);
+
+    doc.setFont('helvetica', 'normal');
+    const cliLines = doc.splitTextToSize(String(cliente), USABLE - 40);
+    doc.text(cliLines.slice(0, 1), M + 32, y + 1);
+    doc.text(fecha, M + 32, y + 8);
+    const notLines = doc.splitTextToSize(String(notas), USABLE - 40);
+    doc.text(notLines.slice(0, 1), M + 32, y + 15);
+
+    y += 32;
+
+    /* -------- Tabla -------- */
+    const cx = [M, M + 10, M + 46, RIGHT - 26];
+    const cw = [10, 36, USABLE - 10 - 36 - 26, 26];
+
+    function headerRow() {
+      doc.setFillColor(27, 31, 39);
+      doc.rect(M, y, USABLE, 7.5, 'F');
+      doc.setTextColor(247, 169, 0);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.text('#',           cx[0] + 2, y + 5.2);
+      doc.text('CÓDIGO',      cx[1] + 2, y + 5.2);
+      doc.text('DESCRIPCIÓN', cx[2] + 2, y + 5.2);
+      doc.text('CANTIDAD',    cx[3] + 2, y + 5.2);
+      y += 7.5;
+    }
+
+    headerRow();
+
+    QUOTE.forEach((it, i) => {
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+
+      const nameLines = doc.splitTextToSize(String(it.nombre || ''), cw[2] - 4);
+      const rowH = Math.max(7, nameLines.length * 4 + 3.5);
+
+      if (y + rowH > BOTTOM) {
+        doc.addPage();
+        y = 20;
+        headerRow();
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8.5);
+      }
+
+      if (i % 2 === 0) {
+        doc.setFillColor(250, 250, 250);
+        doc.rect(M, y, USABLE, rowH, 'F');
+      }
+
+      doc.setTextColor(45, 45, 45);
+      doc.text(String(i + 1),               cx[0] + 2, y + 5);
+      doc.text(String(it.codigo || 'S/C'),  cx[1] + 2, y + 5);
+      doc.text(nameLines,                   cx[2] + 2, y + 5);
+      doc.text(fmtQty(it.cantidad),         cx[3] + 2, y + 5);
+
+      doc.setDrawColor(235, 235, 235);
+      doc.line(M, y + rowH, RIGHT, y + rowH);
+
+      y += rowH;
+    });
+
+    /* -------- Totales -------- */
+    y += 9;
+    if (y > PH - 42) { doc.addPage(); y = 26; }
+
+    const totalUnidades = QUOTE.reduce((a, b) => a + (Number(b.cantidad) || 0), 0);
+
+    doc.setFillColor(247, 169, 0);
+    doc.roundedRect(M, y - 4, USABLE, 12, 2, 2, 'F');
+    doc.setTextColor(11, 13, 16);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.5);
+    doc.text('Partidas: ' + QUOTE.length, M + 4, y + 3.5);
+    doc.text('Total de artículos: ' + fmtQty(totalUnidades), RIGHT - 4, y + 3.5, { align: 'right' });
+
+    y += 16;
+    doc.setTextColor(125, 125, 125);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.text('Gracias por su preferencia. ' + CONFIG.negocio + ' — calidad y buen costo que valen cien años.', M, y);
+
+    /* -------- Pie de página -------- */
+    const pages = doc.internal.getNumberOfPages();
+    for (let p = 1; p <= pages; p++) {
+      doc.setPage(p);
+      doc.setDrawColor(230, 230, 230);
+      doc.line(M, PH - 13, RIGHT, PH - 13);
+      doc.setFontSize(7.5);
+      doc.setTextColor(150, 150, 150);
+      doc.text(CONFIG.negocio + ' · ' + CONFIG.direccion + ' · ' + CONFIG.telefono, M, PH - 8.5);
+      doc.text('Página ' + p + ' de ' + pages, RIGHT, PH - 8.5, { align: 'right' });
+    }
+
+    const stamp = new Date().toISOString().slice(0, 10);
+    doc.save('cotizacion-infanteferre-' + stamp + '.pdf');
+    toast('PDF generado');
+  }
+
+  /* ------------------------- EXCEL / CSV ------------------------- */
+  const CODE_KEYS = ['codigo', 'codigo producto', 'cve', 'clave', 'sku', 'id', 'code', 'cod', 'clave producto', 'no. producto'];
+  const NAME_KEYS = ['nombre', 'descripcion', 'producto', 'articulo', 'name', 'description', 'desc', 'concepto', 'nombre producto', 'denominacion'];
+
+  function findColumn(headers, keys) {
+    const normed = headers.map((h) => norm(h));
+    for (const k of keys) {
+      const i = normed.indexOf(k);
+      if (i >= 0) return headers[i];
+    }
+    for (const k of keys) {
+      const i = normed.findIndex((h) => h.includes(k));
+      if (i >= 0) return headers[i];
+    }
+    return null;
+  }
+
+  function parseSheetRows(rows) {
+    if (!rows || !rows.length) return [];
+    const headers = Object.keys(rows[0]);
+    const codeCol = findColumn(headers, CODE_KEYS);
+    const nameCol = findColumn(headers, NAME_KEYS);
+
+    if (codeCol && nameCol) {
+      return rows
+        .map((r) => ({
+          codigo: String(r[codeCol] == null ? '' : r[codeCol]).trim(),
+          nombre: String(r[nameCol] == null ? '' : r[nameCol]).trim()
+        }))
+        .filter((p) => p.codigo || p.nombre);
+    }
+    return [];
+  }
+
+  function parseSheetFallback(ws) {
+    const arr = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '', raw: false, blankrows: false });
+    if (!arr.length) return [];
+    const out = [];
+    for (let i = 0; i < arr.length; i++) {
+      const row = arr[i] || [];
+      const codigo = String(row[0] == null ? '' : row[0]).trim();
+      const nombre = String(row[1] == null ? '' : row[1]).trim();
+      if (!codigo && !nombre) continue;
+      if (i === 0 && /^(codigo|código|clave|sku|code|id)$/i.test(norm(codigo))) continue;
+      out.push({ codigo, nombre });
+    }
+    return out;
+  }
+
+  function setStatus(msg, type) {
+    const el = $('modalStatus');
+    el.textContent = msg || '';
+    el.className = 'mt-4 text-sm min-h-[22px] ' +
+      (type === 'error' ? 'text-red-400' : type === 'ok' ? 'text-emerald-400' : 'text-gray-400');
+  }
+
+  async function handleFile(file) {
+    if (!IS_ADMIN) { toast('Acceso restringido'); return; }
+    if (!file) return;
+    setStatus('Leyendo archivo…');
+
+    try {
+      let wb;
+      if (/\.csv$/i.test(file.name)) {
+        const text = await file.text();
+        wb = XLSX.read(text, { type: 'string' });
+      } else {
+        const buf = await file.arrayBuffer();
+        wb = XLSX.read(buf, { type: 'array' });
+      }
+
+      if (!wb || !wb.SheetNames || !wb.SheetNames.length) {
+        setStatus('El archivo no contiene hojas válidas.', 'error');
+        return;
+      }
+
+      let items = [];
+
+      for (const sheetName of wb.SheetNames) {
+        const ws = wb.Sheets[sheetName];
+        if (!ws) continue;
+
+        let rows = [];
+        try {
+          rows = XLSX.utils.sheet_to_json(ws, { defval: '', raw: false });
+        } catch (e) { rows = []; }
+
+        let parsed = parseSheetRows(rows);
+        if (!parsed.length) parsed = parseSheetFallback(ws);
+
+        if (parsed.length) { items = parsed; break; }
+      }
+
+      if (!items.length) {
+        setStatus('No se detectaron columnas de código/nombre. Revisa los encabezados.', 'error');
+        return;
+      }
+
+      items = dedupe(items);
+
+      setCatalog(items, true);
+      setStatus('✅ Catálogo actualizado: ' + items.length.toLocaleString('es-MX') + ' productos cargados.', 'ok');
+      toast('Catálogo actualizado (' + items.length + ')');
+
+    } catch (err) {
+      console.error(err);
+      setStatus('Error al procesar el archivo: ' + (err && err.message ? err.message : 'desconocido'), 'error');
+    }
+  }
+
+  function downloadCatalogJSON() {
+    if (!IS_ADMIN) { toast('Acceso restringido'); return; }
+    const data = CATALOG.map((p) => ({ codigo: p.codigo, nombre: p.nombre }));
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    a.href = url;
+    a.download = 'catalogo.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast('catalogo.json descargado');
+  }
+
+  /* ------------------------- MODAL ADMIN ------------------------- */
+  function requestAdminAccess() {
+    if (IS_ADMIN) {
+      openModal();
+      return;
+    }
+    const pass = prompt('Contraseña de administrador:');
+    if (pass === CONFIG.adminPass) {
+      IS_ADMIN = true;
+      $('btnRefresh').textContent = 'Admin ✓';
+      $('btnRefresh').classList.remove('text-gray-500');
+      $('btnRefresh').classList.add('text-ind-400');
+      openModal();
+      toast('Modo administrador activado');
+    } else if (pass !== null) {
+      toast('Contraseña incorrecta');
+    }
+  }
+
+  function openModal() {
+    if (!IS_ADMIN) return;
+    $('modalOverlay').classList.remove('hidden');
+    $('modalOverlay').classList.add('flex');
+    setStatus('');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() {
+    $('modalOverlay').classList.add('hidden');
+    $('modalOverlay').classList.remove('flex');
+    document.body.style.overflow = '';
+    $('fileInput').value = '';
+  }
+
+  /* ------------------------- EVENTOS ------------------------- */
+  function bindEvents() {
+
+    // Navegación móvil
+    $('menuBtn').addEventListener('click', () => $('mobileMenu').classList.toggle('hidden'));
+    document.querySelectorAll('#mobileMenu a').forEach((a) =>
+      a.addEventListener('click', () => $('mobileMenu').classList.add('hidden'))
+    );
+
+    // Botón discreto Admin debajo del logo
+    $('btnRefresh').addEventListener('click', requestAdminAccess);
+
+    // Buscador (debounce)
+    let searchTimer = null;
+    $('search').addEventListener('input', () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(applyFilter, 110);
+    });
+
+    // Cargar más
+    $('loadMore').addEventListener('click', () => {
+      VISIBLE += PAGE_SIZE;
+      renderGrid();
+    });
+
+    // Agregar desde el grid
+    $('grid').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-add]');
+      if (btn) addToQuote(Number(btn.dataset.add));
+    });
+
+    // Concepto manual
+    $('addManualBtn').addEventListener('click', addManualItem);
+    $('manualName').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); addManualItem(); }
+    });
+
+    // Drawer
+    $('openQuote').addEventListener('click', openDrawer);
+    $('heroQuote').addEventListener('click', openDrawer);
+    $('closeDrawer').addEventListener('click', closeDrawer);
+    $('drawerOverlay').addEventListener('click', closeDrawer);
+
+    // Cantidades (delegación)
+    $('quoteList').addEventListener('input', (e) => {
+      const inp = e.target.closest('[data-qty]');
+      if (!inp) return;
+      const i = Number(inp.dataset.qty);
+      const v = parseFloat(inp.value);
+      if (QUOTE[i] && Number.isFinite(v) && v > 0) {
+        QUOTE[i].cantidad = v;
+        saveQuote();
+      }
+    });
+
+    // Eliminar item
+    $('quoteList').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-del]');
+      if (!btn) return;
+      const i = Number(btn.dataset.del);
+      if (!Number.isFinite(i)) return;
+      QUOTE.splice(i, 1);
+      saveQuote();
+      renderQuote();
+    });
+
+    // Vaciar cotización
+    $('clearBtn').addEventListener('click', () => {
+      if (!QUOTE.length) return;
+      if (!confirm('¿Vaciar toda la cotización?')) return;
+      QUOTE = [];
+      saveQuote();
+      renderQuote();
+      toast('Cotización vaciada');
+    });
+
+    // Acciones
+    $('waBtn').addEventListener('click', enviarWhatsApp);
+    $('pdfBtn').addEventListener('click', descargarPDF);
+
+    // Modal Admin
+    $('closeModal').addEventListener('click', closeModal);
+    $('modalOverlay').addEventListener('click', (e) => {
+      if (e.target === $('modalOverlay')) closeModal();
+    });
+    $('fileInput').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) handleFile(f);
+    });
+    $('downloadJson').addEventListener('click', downloadCatalogJSON);
+    $('wipeCatalog').addEventListener('click', async () => {
+      if (!IS_ADMIN) { toast('Acceso restringido'); return; }
+      if (!confirm('¿Borrar TODOS los productos del catálogo? Esta acción vacía el catálogo guardado en este navegador.')) return;
+      setCatalog([], true);
+      setStatus('🗑️ Catálogo vaciado por completo (0 productos).', 'ok');
+      toast('Catálogo vaciado');
+    });
+
+    // ESC cierra drawer/modal
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (!$('modalOverlay').classList.contains('hidden')) closeModal();
+      else if (!$('drawer').classList.contains('translate-x-full')) closeDrawer();
+    });
+
+    // Año en el footer
+    $('year').textContent = new Date().getFullYear();
+  }
+
+  /* ------------------------- INICIO ------------------------- */
+  async function init() {
+    bindEvents();
+    loadQuote();
+    renderQuote();
+    await initCatalog();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+
+})();
+</script>
+</body>
+</html>
